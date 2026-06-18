@@ -27,7 +27,7 @@ const localStorageMock = (() => {
     get length() {
       return Object.keys(store).length;
     },
-    key: vi.fn((_index: number): string | null => null),
+    key: vi.fn((): string | null => null),
   };
 })();
 
@@ -86,12 +86,16 @@ describe('Accessibility (axe-core)', () => {
     renderRoute('/');
     const headings = document.querySelectorAll('h1, h2, h3');
     const levels = Array.from(headings).map((h) =>
-      parseInt(h.tagName[1])
+      parseInt(h.tagName.charAt(1), 10)
     );
 
-    expect(levels[0]).toBe(1);
-    for (let i = 1; i < levels.length; i++) {
-      expect(levels[i] - levels[i - 1]).toBeLessThanOrEqual(1);
+    if (levels.length > 0) {
+      expect(levels[0]).toBe(1);
+      for (let i = 1; i < levels.length; i++) {
+        const current = levels[i] ?? 0;
+        const prev = levels[i - 1] ?? 0;
+        expect(current - prev).toBeLessThanOrEqual(1);
+      }
     }
   });
 

@@ -12,6 +12,7 @@
 
 import { useState, useMemo, useCallback } from 'react';
 import { useActivities } from '../hooks/useActivities';
+import { CATEGORY_ICONS } from '../constants/ui.constants';
 import type {
   ActivityCategory,
   TransportationMode,
@@ -49,13 +50,6 @@ const SHOPPING_CATEGORIES: { value: ShoppingCategory; label: string; icon: strin
   { value: 'electronics', label: 'Electronics', icon: '💻' },
   { value: 'household_goods', label: 'Household', icon: '🏠' },
 ];
-
-const CATEGORY_ICONS: Record<ActivityCategory, string> = {
-  transportation: '🚗',
-  food: '🍽️',
-  energy: '⚡',
-  shopping: '🛒',
-};
 
 // ── Component ──────────────────────────────────────────────────
 

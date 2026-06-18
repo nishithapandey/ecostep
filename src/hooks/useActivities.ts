@@ -21,35 +21,88 @@ import type {
   ShoppingCategory,
 } from '../types';
 
+// ── Return Types ──────────────────────────────────────────────
+
 /** Aggregated emission statistics. */
 export interface ActivityStats {
-  today: number;
-  week: number;
-  total: number;
-  count: number;
+  readonly today: number;
+  readonly week: number;
+  readonly total: number;
+  readonly count: number;
 }
 
 /** Category emission totals for chart data. */
 export interface CategoryTotal {
-  name: string;
-  value: number;
+  readonly name: string;
+  readonly value: number;
 }
 
-/**
- * Hook return type for activity management.
- */
+/** Hook return type for activity management. */
 export interface UseActivitiesReturn {
-  activities: StoredActivity[];
-  stats: ActivityStats;
-  categoryTotals: CategoryTotal[];
-  logActivity: (
+  readonly activities: readonly StoredActivity[];
+  readonly stats: ActivityStats;
+  readonly categoryTotals: readonly CategoryTotal[];
+  readonly logActivity: (
     category: ActivityCategory,
     subType: string,
     amount: number
   ) => number;
-  deleteActivity: (id: string) => void;
-  clearAll: () => void;
+  readonly deleteActivity: (id: string) => void;
+  readonly clearAll: () => void;
 }
+
+// ── Helpers ───────────────────────────────────────────────────
+
+/** Milliseconds in one day. */
+const MS_PER_DAY = 86_400_000;
+
+/**
+ * Build activity details object based on category.
+ *
+ * Separates the mapping logic from the hook to keep functions small.
+ */
+function buildDetails(
+  category: ActivityCategory,
+  subType: string,
+  amount: number
+): { details: Record<string, unknown>; emissions: number } {
+  switch (category) {
+    case 'transportation':
+      return {
+        details: { mode: subType, distance: amount },
+        emissions: carbonCalculator.calculateTransportation(
+          subType as TransportationMode,
+          amount
+        ),
+      };
+    case 'food':
+      return {
+        details: { type: subType, quantity: amount },
+        emissions: carbonCalculator.calculateFood(
+          subType as FoodType,
+          amount
+        ),
+      };
+    case 'energy':
+      return {
+        details: { source: subType, consumption: amount },
+        emissions: carbonCalculator.calculateEnergy(
+          subType as EnergySource,
+          amount
+        ),
+      };
+    case 'shopping':
+      return {
+        details: { category: subType, quantity: amount },
+        emissions: carbonCalculator.calculateShopping(
+          subType as ShoppingCategory,
+          amount
+        ),
+      };
+  }
+}
+
+// ── Hook ──────────────────────────────────────────────────────
 
 /**
  * Manages the full lifecycle of carbon-tracking activities.
@@ -65,7 +118,7 @@ export function useActivities(): UseActivitiesReturn {
   const stats = useMemo<ActivityStats>(() => {
     const now = new Date();
     const todayStr = now.toDateString();
-    const weekAgo = new Date(now.getTime() - 7 * 86_400_000);
+    const weekAgo = new Date(now.getTime() - 7 * MS_PER_DAY);
 
     let today = 0;
     let week = 0;
@@ -83,11 +136,11 @@ export function useActivities(): UseActivitiesReturn {
 
   /** Emission totals grouped by category for charts. */
   const categoryTotals = useMemo<CategoryTotal[]>(() => {
-    const map: Record<string, number> = {};
+    const map = new Map<string, number>();
     for (const a of activities) {
-      map[a.category] = (map[a.category] ?? 0) + a.emissions;
+      map.set(a.category, (map.get(a.category) ?? 0) + a.emissions);
     }
-    return Object.entries(map)
+    return Array.from(map.entries())
       .filter(([, v]) => v > 0)
       .map(([name, value]) => ({ name, value: +value.toFixed(2) }));
   }, [activities]);
@@ -95,43 +148,12 @@ export function useActivities(): UseActivitiesReturn {
   /** Log a new activity and return the computed emissions. */
   const logActivity = useCallback(
     (category: ActivityCategory, subType: string, amount: number): number => {
-      let details: Record<string, unknown>;
-      let emissions: number;
-
-      switch (category) {
-        case 'transportation':
-          details = { mode: subType, distance: amount };
-          emissions = carbonCalculator.calculateTransportation(
-            subType as TransportationMode,
-            amount
-          );
-          break;
-        case 'food':
-          details = { type: subType, quantity: amount };
-          emissions = carbonCalculator.calculateFood(subType as FoodType, amount);
-          break;
-        case 'energy':
-          details = { source: subType, consumption: amount };
-          emissions = carbonCalculator.calculateEnergy(
-            subType as EnergySource,
-            amount
-          );
-          break;
-        case 'shopping':
-          details = { category: subType, quantity: amount };
-          emissions = carbonCalculator.calculateShopping(
-            subType as ShoppingCategory,
-            amount
-          );
-          break;
-        default:
-          return 0;
-      }
+      const { details, emissions } = buildDetails(category, subType, amount);
 
       storageService.addActivity({
         category,
         activityType: subType,
-        details: details as never,
+        details: details as unknown as StoredActivity['details'],
         emissions,
       });
 

@@ -29,7 +29,7 @@ const localStorageMock = (() => {
     get length() {
       return Object.keys(store).length;
     },
-    key: vi.fn((_index: number): string | null => null),
+    key: vi.fn((): string | null => null),
   };
 })();
 

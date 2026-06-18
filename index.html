@@ -8,6 +8,7 @@
     <meta name="theme-color" content="#059669" />
     <meta http-equiv="X-Content-Type-Options" content="nosniff" />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com https://*.firebaseapp.com https://generativelanguage.googleapis.com; frame-src https://www.google.com;" />
     <!-- Google Fonts — Inter for clean typography -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -16,7 +17,7 @@
   </head>
   <body>
     <noscript>
-      <p>EcoStep requires JavaScript to run. Please enable JavaScript in your browser settings.</p>
+      <p role="alert">EcoStep requires JavaScript to run. Please enable JavaScript in your browser settings.</p>
     </noscript>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>

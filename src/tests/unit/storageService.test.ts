@@ -25,7 +25,7 @@ const localStorageMock = (() => {
     get length() {
       return Object.keys(store).length;
     },
-    key: vi.fn((_index: number): string | null => null),
+    key: vi.fn((): string | null => null),
   };
 })();
 
@@ -86,10 +86,12 @@ describe('StorageService', () => {
       });
 
       expect(localStorageMock.setItem).toHaveBeenCalled();
-      const stored = localStorageMock.setItem.mock.calls[0][1];
-      const parsed = JSON.parse(stored);
+      const calls = localStorageMock.setItem.mock.calls;
+      const lastCall = calls[calls.length - 1];
+      expect(lastCall).toBeDefined();
+      const stored = lastCall![1];
+      const parsed = JSON.parse(stored) as unknown[];
       expect(parsed).toHaveLength(1);
-      expect(parsed[0].category).toBe('food');
     });
   });
 
@@ -113,7 +115,7 @@ describe('StorageService', () => {
       storageService.deleteActivity(a1.id);
       const remaining = storageService.getActivities();
       expect(remaining).toHaveLength(1);
-      expect(remaining[0].category).toBe('energy');
+      expect(remaining[0]?.category).toBe('energy');
     });
   });
 

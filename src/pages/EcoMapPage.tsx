@@ -11,34 +11,18 @@
 
 import { useState, useMemo } from 'react';
 import { getAllFallbackPlaces } from '../services/maps/maps.service';
+import { PLACE_ICONS, PLACE_LABELS } from '../constants/ui.constants';
 import type { EcoPlace, PlaceType } from '../types';
 
-const PLACE_ICONS: Record<PlaceType, string> = {
-  ev_charging: '⚡',
-  bike_rental: '🚲',
-  recycling_center: '♻️',
-  transit_station: '🚇',
-  eco_store: '🌿',
-  farmers_market: '🥕',
-};
-
-const PLACE_LABELS: Record<PlaceType, string> = {
-  ev_charging: 'EV Charging',
-  bike_rental: 'Bike Rental',
-  recycling_center: 'Recycling',
-  transit_station: 'Transit',
-  eco_store: 'Eco Store',
-  farmers_market: 'Farmers Market',
-};
-
-const ALL_TYPES: PlaceType[] = [
+/** Ordered list of all eco-place types for the filter tabs. */
+const ALL_TYPES: readonly PlaceType[] = [
   'ev_charging',
   'bike_rental',
   'recycling_center',
   'transit_station',
   'eco_store',
   'farmers_market',
-];
+] as const;
 
 export default function EcoMapPage() {
   const allPlaces = useMemo(() => getAllFallbackPlaces(), []);
@@ -51,12 +35,13 @@ export default function EcoMapPage() {
 
   /** Group places by type for the directory view. */
   const groupedPlaces = useMemo(() => {
-    const groups: Record<string, EcoPlace[]> = {};
+    const groups = new Map<string, EcoPlace[]>();
     for (const p of filteredPlaces) {
-      if (!groups[p.type]) groups[p.type] = [];
-      groups[p.type].push(p);
+      const existing = groups.get(p.type) ?? [];
+      existing.push(p);
+      groups.set(p.type, existing);
     }
-    return groups;
+    return Object.fromEntries(groups);
   }, [filteredPlaces]);
 
   return (
