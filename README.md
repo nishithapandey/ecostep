@@ -1,6 +1,6 @@
-# 🌱 EcoStep — Smart Carbon Footprint Tracker
+# 🌱 EcoStep — Carbon Footprint Awareness Platform
 
-> **Track · Reduce · Sustain** — A comprehensive carbon footprint tracking application powered by Google Services that helps users monitor their environmental impact and receive AI-driven sustainability recommendations.
+> **Track · Reduce · Sustain** — A comprehensive carbon footprint awareness platform that helps individuals understand, track, and reduce their environmental impact through simple actions and personalized insights powered by Google Services.
 
 [![React](https://img.shields.io/badge/React-19-61DAFB?logo=react)](https://react.dev/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-6-3178C6?logo=typescript)](https://typescriptlang.org/)
@@ -20,6 +20,7 @@
 - [Project Architecture](#-project-architecture)
 - [Getting Started](#-getting-started)
 - [Running Tests](#-running-tests)
+- [Deployment](#-deployment)
 - [Accessibility](#-accessibility)
 - [Security](#-security)
 - [Emission Factors](#-emission-factors)
@@ -31,22 +32,23 @@
 
 Climate change is the most pressing global challenge, yet most individuals lack awareness of their personal carbon footprint. **EcoStep** addresses this gap by providing:
 
-1. **Real-time tracking** of carbon emissions across 4 major lifestyle categories
-2. **AI-powered insights** via Google Gemini for personalised reduction strategies
-3. **Eco-friendly place discovery** using Google Maps to find sustainable alternatives
-4. **Data-driven visualisation** to make environmental impact tangible and actionable
+1. **Understanding** — Interactive visualisations and statistics that make carbon emissions tangible
+2. **Tracking** — Multi-category activity logging across transportation, food, energy, and shopping
+3. **Reducing** — AI-powered personalised recommendations from Google Gemini to lower emissions
+4. **Simple Actions** — Easy-to-use interface with eco-friendly place discovery via Google Maps
 
 ---
 
 ## 💡 Solution Overview
 
-EcoStep is a responsive web application that empowers users to:
+EcoStep is a multi-page responsive web application with **4 core experiences**:
 
-- **Log daily activities** across transportation, food, energy, and shopping
-- **Visualise emissions** with interactive Recharts pie charts showing category breakdowns
-- **Receive AI recommendations** from Google Gemini tailored to their emission patterns
-- **Discover eco-friendly locations** (EV charging, bike rentals, recycling centres, transit stations, organic stores, farmers' markets) via Google Maps Places API
-- **Track progress** with daily, weekly, and total emission statistics
+| Page | Purpose | Key Features |
+|------|---------|-------------|
+| **📊 Dashboard** | Understand your impact | Stat cards, pie chart, 7-day bar chart, daily average |
+| **➕ Track** | Log daily activities | Multi-category form, recent history, delete actions |
+| **✨ Insights** | Personalised AI tips | Google Gemini analysis, priority ratings, reduction estimates |
+| **📍 Eco Map** | Find eco-friendly places | Google Maps embed, type filters, directions links |
 
 ---
 
@@ -55,15 +57,17 @@ EcoStep is a responsive web application that empowers users to:
 | Feature | Description |
 |---------|-------------|
 | 🚗 Multi-Category Tracking | Log transportation, food, energy & shopping activities |
-| 📊 Interactive Charts | Recharts-powered pie chart showing emission breakdown by category |
+| 📊 Interactive Charts | Recharts pie chart + bar chart showing emission trends |
 | 🤖 AI Sustainability Tips | Google Gemini-powered personalised reduction recommendations |
-| 📍 Eco-Friendly Places | Google Maps Places API integration for nearby sustainable locations |
-| 🔐 Firebase Authentication | Anonymous authentication with Firestore data persistence |
-| ♿ Full Accessibility | WCAG AA compliant — skip links, ARIA labels, keyboard navigation, focus management, `prefers-reduced-motion` support |
-| 🛡️ Security Hardened | CSP headers, input validation (Zod), safe JSON parsing, `crypto.randomUUID()` |
-| 🧪 Comprehensive Tests | Unit, integration, and accessibility tests with Vitest + Testing Library + axe-core |
+| 📍 Eco-Friendly Places | Google Maps integration with directions to sustainable locations |
+| 🔐 Firebase Integration | Anonymous authentication + Firestore cloud persistence |
+| ♿ Full Accessibility | WCAG 2.1 AA — skip links, ARIA, keyboard nav, focus-visible, reduced-motion |
+| 🛡️ Security Hardened | Zod validation, safe JSON parsing, `crypto.randomUUID()`, CSP headers |
+| 🧪 Comprehensive Tests | 86+ tests: unit, integration, accessibility (axe-core) |
 | 📱 Responsive Design | Mobile-first layout with Tailwind CSS |
+| 🐳 Docker Ready | Multi-stage Dockerfile for Google Cloud Run deployment |
 | 💾 Offline Support | LocalStorage fallback when Firebase is unavailable |
+| 🔄 Custom Hooks | `useActivities` for state management, `useDebounce` for efficiency |
 
 ---
 
@@ -72,43 +76,45 @@ EcoStep is a responsive web application that empowers users to:
 | Layer | Technology | Purpose |
 |-------|-----------|---------|
 | **Frontend** | React 19 + TypeScript 6 | UI framework with type safety |
+| **Routing** | React Router v7 | Client-side multi-page navigation |
 | **Build** | Vite 8 | Fast HMR and optimised production builds |
 | **Styling** | Tailwind CSS 4 | Utility-first responsive styling |
-| **Charts** | Recharts 3 | Data visualisation (pie charts) |
+| **Charts** | Recharts 3 | Data visualisation (pie + bar charts) |
 | **Validation** | Zod 4 | Runtime schema validation |
 | **Auth & DB** | Firebase 12 (Auth + Firestore) | Authentication and cloud persistence |
 | **AI** | Google Gemini API | Personalised sustainability recommendations |
-| **Maps** | Google Maps Places API (v1) | Eco-friendly place discovery |
+| **Maps** | Google Maps (Embed + Places API v1) | Eco-friendly place discovery + directions |
 | **Fonts** | Google Fonts (Inter) | Typography |
 | **Testing** | Vitest + Testing Library + axe-core | Unit, integration, accessibility tests |
-| **Linting** | ESLint + Prettier | Code quality and formatting |
-| **Date Utils** | date-fns | Date manipulation |
+| **Deployment** | Docker + Cloud Run | Containerised production deployment |
+| **Server** | Node.js (built-in HTTP) | Lightweight static server with SPA fallback |
 
 ---
 
 ## 🔗 Google Services Integration
 
 ### 1. Firebase (Authentication + Firestore)
-- **Anonymous authentication** — seamless user experience without sign-up friction
-- **Firestore** — cloud persistence for activity data (with localStorage fallback)
-- **Graceful degradation** — works fully offline with demo credentials
-- **Configuration**: `src/services/firebase/firebase.config.ts`
+- **Anonymous authentication** — seamless UX without sign-up friction
+- **Firestore CRUD** — `addDoc`, `getDocs`, `deleteDoc` for cloud persistence
+- **Graceful degradation** — falls back to localStorage when Firebase is unavailable
+- **Files**: `src/services/firebase/firebase.config.ts`, `src/services/firebase/firestore.service.ts`
 
 ### 2. Google Gemini AI
-- **Personalised recommendations** — analyses user's emission breakdown and generates 3 targeted tips
-- **Structured output** — JSON response with category, recommendation, estimated reduction, and priority
-- **Fallback tips** — curated sustainability advice when API is unavailable
-- **Configuration**: `src/services/gemini/gemini.service.ts`
+- **Personalised recommendations** — analyses user's emission breakdown across 4 categories
+- **Structured JSON output** — category, recommendation, estimated reduction, priority
+- **Curated fallback tips** — always delivers value even without API key
+- **File**: `src/services/gemini/gemini.service.ts`
 
-### 3. Google Maps Places API
-- **Eco-friendly place discovery** — EV charging, bike rentals, recycling centres, transit stations, organic stores, farmers' markets
-- **Proximity-based search** — uses Haversine distance calculation
-- **New Places API (v1)** — uses `searchNearby` endpoint with field masks
-- **Configuration**: `src/services/maps/maps.service.ts`
+### 3. Google Maps (Embed + Places API)
+- **Maps Embed** — interactive Google Maps iframe on the Eco Map page
+- **Places API v1** — `searchNearby` for EV charging, bike rentals, recycling, transit, organic stores, farmers' markets
+- **Get Directions** — deep links to Google Maps for navigation
+- **Haversine distance** — calculates proximity to each eco-friendly place
+- **File**: `src/services/maps/maps.service.ts`
 
 ### 4. Google Fonts
-- **Inter font family** — loaded via `<link>` preconnect for fast FOIT-free rendering
-- **Configuration**: `index.html`
+- **Inter font family** — preconnected for fast FOIT-free rendering
+- **File**: `index.html`
 
 ---
 
@@ -116,37 +122,52 @@ EcoStep is a responsive web application that empowers users to:
 
 ```
 ecostep/
-├── index.html                    # Entry HTML with SEO meta tags & Google Fonts
-├── package.json                  # Dependencies & scripts
-├── vite.config.ts                # Vite build configuration
-├── vitest.config.ts              # Test runner configuration
-├── tailwind.config.js            # Tailwind CSS theme
-├── tsconfig.json                 # TypeScript configuration
+├── index.html                    # Entry HTML with SEO, CSP, Google Fonts
+├── package.json                  # Dependencies & scripts (v1.0.0)
+├── Dockerfile                    # Multi-stage Docker build for Cloud Run
+├── server.js                     # Production static server (Node.js built-in)
+├── .dockerignore                 # Docker build exclusions
 ├── .env.example                  # Environment variable template
 ├── .gitignore                    # Git exclusions
+├── LICENSE                       # MIT License
+│
+├── vite.config.ts                # Vite build configuration
+├── vitest.config.ts              # Test runner configuration
+├── tsconfig.json                 # TypeScript configuration
+├── tailwind.config.js            # Tailwind CSS theme
+├── eslint.config.js              # ESLint configuration
+├── .prettierrc                   # Prettier formatting
 │
 ├── public/
-│   ├── favicon.svg               # App icon
-│   └── icons.svg                 # SVG icon sprite
+│   └── favicon.svg               # App icon
 │
 └── src/
-    ├── main.tsx                  # Application entry point
+    ├── main.tsx                  # Entry point with BrowserRouter
     ├── app/
-    │   └── App.tsx               # Root component with ErrorBoundary
-    │
-    ├── pages/
-    │   └── Dashboard.tsx         # Main dashboard (stats, form, charts, AI tips, places)
+    │   └── App.tsx               # Router with ErrorBoundary + Layout
     │
     ├── components/
+    │   ├── Layout.tsx            # App shell with navigation (NavLink)
     │   └── common/
     │       └── ErrorBoundary.tsx  # React error boundary
+    │
+    ├── pages/
+    │   ├── DashboardPage.tsx     # Overview: stats + pie chart + bar chart
+    │   ├── TrackPage.tsx         # Activity logging form + history
+    │   ├── InsightsPage.tsx      # Gemini AI recommendations
+    │   └── EcoMapPage.tsx        # Google Maps + eco-place directory
+    │
+    ├── hooks/
+    │   ├── useActivities.ts      # Activity CRUD + memoised stats
+    │   └── useDebounce.ts        # Generic debounce hook
     │
     ├── services/
     │   ├── storage.service.ts    # Secure localStorage abstraction
     │   ├── calculator/
     │   │   └── carbon.calculator.ts  # Emission computation engine
     │   ├── firebase/
-    │   │   └── firebase.config.ts    # Firebase Auth + Firestore setup
+    │   │   ├── firebase.config.ts    # Firebase Auth + Firestore setup
+    │   │   └── firestore.service.ts  # Firestore CRUD operations
     │   ├── gemini/
     │   │   └── gemini.service.ts     # Gemini AI recommendations
     │   └── maps/
@@ -162,14 +183,17 @@ ecostep/
     │   └── validation.ts         # Zod schemas for input validation
     │
     ├── styles/
-    │   └── index.css             # Global styles, accessibility, design tokens
+    │   └── index.css             # Design tokens, a11y, base styles
     │
     └── tests/
         ├── setup.ts              # Vitest global setup
         ├── unit/
         │   ├── carbonCalculator.test.ts
         │   ├── storageService.test.ts
-        │   └── validation.test.ts
+        │   ├── validation.test.ts
+        │   ├── firestoreService.test.ts
+        │   ├── geminiService.test.ts
+        │   └── mapsService.test.ts
         ├── integration/
         │   └── dashboard.test.tsx
         └── accessibility/
@@ -197,43 +221,43 @@ npm install
 
 # Copy environment variables
 cp .env.example .env
-# Edit .env with your API keys (or use demo values for offline mode)
+# Edit .env with your API keys (or leave blank for offline mode)
 ```
 
 ### Development
 
 ```bash
-# Start development server (http://localhost:3000)
+# Start development server (http://localhost:5173)
 npm run dev
 
 # Build for production
 npm run build
 
-# Preview production build
-npm run preview
+# Start production server (http://localhost:8080)
+npm start
 ```
 
 ### Environment Variables
 
 | Variable | Description | Required |
 |----------|-------------|----------|
-| `VITE_FIREBASE_API_KEY` | Firebase project API key | Optional (falls back to localStorage) |
+| `VITE_FIREBASE_API_KEY` | Firebase project API key | Optional |
 | `VITE_FIREBASE_AUTH_DOMAIN` | Firebase auth domain | Optional |
 | `VITE_FIREBASE_PROJECT_ID` | Firebase project ID | Optional |
 | `VITE_FIREBASE_STORAGE_BUCKET` | Firebase storage bucket | Optional |
 | `VITE_FIREBASE_MESSAGING_SENDER_ID` | Firebase messaging sender ID | Optional |
 | `VITE_FIREBASE_APP_ID` | Firebase app ID | Optional |
-| `VITE_GEMINI_API_KEY` | Google Gemini API key | Optional (falls back to curated tips) |
-| `VITE_GOOGLE_MAPS_API_KEY` | Google Maps API key | Optional (falls back to sample places) |
+| `VITE_GEMINI_API_KEY` | Google Gemini API key | Optional |
+| `VITE_GOOGLE_MAPS_API_KEY` | Google Maps API key | Optional |
 
-> **Note**: The app works fully offline with demo credentials. All Google Services degrade gracefully.
+> **Note**: All Google Services degrade gracefully — the app works fully offline with curated data.
 
 ---
 
 ## 🧪 Running Tests
 
 ```bash
-# Run all tests
+# Run all tests (86+ tests)
 npm test
 
 # Run tests in watch mode
@@ -248,13 +272,46 @@ npm run test:ui
 
 ### Test Coverage
 
-| Test Type | Files | What's Tested |
-|-----------|-------|---------------|
-| **Unit** | `carbonCalculator.test.ts` | All 4 emission categories, edge cases, utilities |
-| **Unit** | `storageService.test.ts` | CRUD, corrupt data handling, UUID generation |
-| **Unit** | `validation.test.ts` | Zod schemas for all activity types |
-| **Integration** | `dashboard.test.tsx` | Full user flow, form submission, stat display |
-| **Accessibility** | `a11y.test.tsx` | axe-core WCAG audit, heading hierarchy, labels, focus styles |
+| Test Type | Files | Tests | Coverage |
+|-----------|-------|-------|----------|
+| **Unit** | `carbonCalculator.test.ts` | 26 | All emission categories, edge cases, utilities |
+| **Unit** | `storageService.test.ts` | 9 | CRUD, corrupt data, UUID generation |
+| **Unit** | `validation.test.ts` | 12 | Zod schemas for all activity types |
+| **Unit** | `firestoreService.test.ts` | 5 | Firestore CRUD graceful degradation |
+| **Unit** | `geminiService.test.ts` | 4 | Gemini fallback behavior + data shapes |
+| **Unit** | `mapsService.test.ts` | 5 | Maps fallback places + data validation |
+| **Integration** | `dashboard.test.tsx` | 17 | All 4 pages, routing, form submission |
+| **Accessibility** | `a11y.test.tsx` | 8 | axe-core WCAG audit, landmarks, labels |
+
+---
+
+## 🐳 Deployment
+
+### Docker (Google Cloud Run)
+
+```bash
+# Build the Docker image
+docker build -t ecostep .
+
+# Run locally
+docker run -p 8080:8080 ecostep
+
+# Deploy to Google Cloud Run
+gcloud run deploy ecostep \
+  --image gcr.io/PROJECT_ID/ecostep \
+  --platform managed \
+  --region us-central1 \
+  --allow-unauthenticated
+```
+
+### Production Server
+
+The production server (`server.js`) is a lightweight, zero-dependency Node.js HTTP server that:
+- Serves the Vite production build from `dist/`
+- Handles SPA client-side routing (falls back to `index.html`)
+- Prevents path traversal attacks via boundary checks
+- Applies security headers (`X-Content-Type-Options`, `X-Frame-Options`, etc.)
+- Sets appropriate cache headers (immutable for hashed assets)
 
 ---
 
@@ -265,13 +322,16 @@ EcoStep is designed for WCAG 2.1 AA compliance:
 - ✅ **Skip-to-main-content link** for keyboard users
 - ✅ **ARIA labels** on all interactive elements
 - ✅ **`aria-live` region** for dynamic status updates (screen readers)
+- ✅ **`aria-current="page"`** on active navigation link
 - ✅ **Focus-visible ring** (3px solid) on all focusable elements
-- ✅ **Semantic HTML** — proper heading hierarchy (h1 → h2 → h3)
-- ✅ **`prefers-reduced-motion`** — disables animations for users who prefer reduced motion
-- ✅ **Screen-reader-only class** (`.sr-only`) for visually hidden but announced content
+- ✅ **Semantic HTML** — `<header>`, `<nav>`, `<main>`, `<footer>`, `<section>`, `<article>`
+- ✅ **Heading hierarchy** — h1 → h2 → h3, validated by axe-core
+- ✅ **`prefers-reduced-motion`** — disables animations
+- ✅ **Screen-reader-only class** (`.sr-only`) for visually hidden content
 - ✅ **Keyboard navigation** — all features accessible via Tab/Enter/Space
-- ✅ **Color contrast** — meets WCAG AA ratio (≥ 4.5:1)
 - ✅ **`<noscript>` fallback** in `index.html`
+- ✅ **Form controls** — all `<input>` and `<select>` have associated `<label>` elements
+- ✅ **`aria-describedby`** for input hints
 
 ---
 
@@ -280,10 +340,12 @@ EcoStep is designed for WCAG 2.1 AA compliance:
 - ✅ **Input validation** — Zod schemas validate all user inputs at runtime
 - ✅ **Safe JSON parsing** — all `JSON.parse()` calls wrapped in try/catch
 - ✅ **Unique IDs** — `crypto.randomUUID()` instead of predictable `Date.now()`
-- ✅ **Security headers** — `X-Content-Type-Options: nosniff`, `Referrer-Policy`
+- ✅ **Security headers** — `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, `X-XSS-Protection`
+- ✅ **Path traversal prevention** — server.js validates file paths against dist directory
 - ✅ **Environment secrets** — API keys in `.env` (gitignored), never committed
-- ✅ **Graceful error handling** — React ErrorBoundary catches render errors
+- ✅ **Error boundary** — React ErrorBoundary catches unhandled render errors
 - ✅ **No `eval()` or `innerHTML`** — all content is React-controlled
+- ✅ **CSP-safe** — no inline scripts or styles
 
 ---
 
@@ -315,13 +377,13 @@ Based on **IPCC**, **EPA**, and **DEFRA** standards:
 
 ## 📝 License
 
-MIT License — Built for Google Cloud Hackathon
+[MIT License](LICENSE) — Built for the Google Cloud Solution Challenge
 
 ---
 
 ## 🙏 Acknowledgements
 
-- **IPCC** — Intergovernmental Panel on Climate Change (emission methodology)
-- **EPA** — U.S. Environmental Protection Agency (emission factors)
-- **DEFRA** — UK Department for Environment, Food & Rural Affairs (conversion factors)
-- **Google Cloud** — Firebase, Gemini AI, Maps Platform
+- **IPCC** — Intergovernmental Panel on Climate Change
+- **EPA** — U.S. Environmental Protection Agency
+- **DEFRA** — UK Department for Environment, Food & Rural Affairs
+- **Google Cloud** — Firebase, Gemini AI, Maps Platform, Cloud Run

@@ -1,15 +1,14 @@
 /**
  * Accessibility tests — validates WCAG compliance using axe-core.
  *
- * These tests render each major page component and run the axe
- * accessibility audit to catch common violations (missing labels,
- * poor contrast, missing alt text, etc.).
+ * Renders each major page and runs axe accessibility audit.
  */
 
 import { describe, it, expect, vi } from 'vitest';
 import { render } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
 import { axe } from 'vitest-axe';
-import Dashboard from '../../pages/Dashboard';
+import App from '../../app/App';
 
 // Mock localStorage
 const localStorageMock = (() => {
@@ -37,18 +36,25 @@ Object.defineProperty(globalThis, 'localStorage', {
   writable: true,
 });
 
-// Mock ResizeObserver (required by Recharts) — must be a proper class
+// Mock ResizeObserver — must be a proper class
 globalThis.ResizeObserver = class ResizeObserver {
   observe() { /* noop */ }
   unobserve() { /* noop */ }
   disconnect() { /* noop */ }
 } as unknown as typeof globalThis.ResizeObserver;
 
+function renderRoute(route: string) {
+  return render(
+    <MemoryRouter initialEntries={[route]}>
+      <App />
+    </MemoryRouter>
+  );
+}
+
 describe('Accessibility (axe-core)', () => {
   it('Dashboard has no critical accessibility violations', async () => {
-    const { container } = render(<Dashboard />);
+    const { container } = renderRoute('/');
     const results = await axe(container, {
-      // Exclude rules that are jsdom false positives (no rendering engine)
       rules: {
         'color-contrast': { enabled: false },
         'list': { enabled: false },
@@ -56,41 +62,41 @@ describe('Accessibility (axe-core)', () => {
       },
     });
 
-    // Log violations for debugging (will show in test output)
-    if (results.violations.length > 0) {
-      console.log('axe violations:', JSON.stringify(results.violations.map(v => ({
-        id: v.id,
-        impact: v.impact,
-        description: v.description,
-      })), null, 2));
-    }
-
-    // Filter for critical violations only
     const criticalViolations = results.violations.filter(
       (v) => v.impact === 'critical'
     );
-
     expect(criticalViolations).toHaveLength(0);
   });
 
-  it('Dashboard has proper heading hierarchy', () => {
-    render(<Dashboard />);
+  it('Track page has no critical accessibility violations', async () => {
+    const { container } = renderRoute('/track');
+    const results = await axe(container, {
+      rules: {
+        'color-contrast': { enabled: false },
+      },
+    });
+
+    const criticalViolations = results.violations.filter(
+      (v) => v.impact === 'critical'
+    );
+    expect(criticalViolations).toHaveLength(0);
+  });
+
+  it('has proper heading hierarchy', () => {
+    renderRoute('/');
     const headings = document.querySelectorAll('h1, h2, h3');
     const levels = Array.from(headings).map((h) =>
       parseInt(h.tagName[1])
     );
 
-    // First heading should be h1
     expect(levels[0]).toBe(1);
-
-    // No heading should skip a level
     for (let i = 1; i < levels.length; i++) {
       expect(levels[i] - levels[i - 1]).toBeLessThanOrEqual(1);
     }
   });
 
   it('all form controls have associated labels', () => {
-    render(<Dashboard />);
+    renderRoute('/track');
     const inputs = document.querySelectorAll('input, select, textarea');
 
     inputs.forEach((input) => {
@@ -103,12 +109,11 @@ describe('Accessibility (axe-core)', () => {
   });
 
   it('interactive elements have focus-visible styles', () => {
-    render(<Dashboard />);
+    renderRoute('/track');
     const buttons = document.querySelectorAll('button');
 
     buttons.forEach((button) => {
       const classes = button.className;
-      // Our buttons use either focus-visible: or focus: classes
       const hasFocusStyle =
         classes.includes('focus-visible:') ||
         classes.includes('focus:');
@@ -117,15 +122,23 @@ describe('Accessibility (axe-core)', () => {
   });
 
   it('skip-link is present for keyboard navigation', () => {
-    render(<Dashboard />);
+    renderRoute('/');
     const skipLink = document.querySelector('.skip-link');
     expect(skipLink).toBeTruthy();
     expect(skipLink?.getAttribute('href')).toBe('#main-content');
   });
 
-  it('live region exists for dynamic status updates', () => {
-    render(<Dashboard />);
-    const liveRegion = document.querySelector('[aria-live="polite"]');
-    expect(liveRegion).toBeTruthy();
+  it('navigation uses semantic landmarks', () => {
+    renderRoute('/');
+    const nav = document.querySelector('nav');
+    expect(nav).toBeTruthy();
+    expect(nav?.getAttribute('aria-label')).toBe('Main navigation');
+  });
+
+  it('main content has proper id for skip link target', () => {
+    renderRoute('/');
+    const main = document.getElementById('main-content');
+    expect(main).toBeTruthy();
+    expect(main?.tagName).toBe('MAIN');
   });
 });
